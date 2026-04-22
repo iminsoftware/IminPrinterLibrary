@@ -10,7 +10,7 @@ import android.util.Log;
  * Created by dzm on 2022/12/15.
  */
 public class NeoPrinterManager {
-    private static final String TAG = "NeoPrinterLibrary_NeoPrinterManager";
+    private static final String TAG = "NeoPrinterManager";
     private NeoPrinterManager() {
     }
 
@@ -20,23 +20,23 @@ public class NeoPrinterManager {
 
     public boolean bindService(Context mContext, ServiceConnectionCallback callback){
         if (mContext != null && callback != null) {
-            Log.d(TAG,mContext.getPackageName() + " bindService!");
+            Log.i(TAG,mContext.getPackageName() + " bindService -> IminPrinterService!");
             Intent intent = new Intent();
             intent.setAction("com.imin.printerservice.NeoPrinterService");
             intent.setComponent(new ComponentName("com.imin.printerservice", "com.imin.printerservice.core.ApiAdapterManager.NeoPrinterService"));
             return mContext.getApplicationContext().bindService(intent, callback, Context.BIND_AUTO_CREATE);
         }else {
-            Log.e(TAG,"bindService parameter must be not null!");
+            Log.e(TAG,"bindService: Parameter must be not null!");
         }
         return false;
     }
 
     public void unBindService(Context mContext, ServiceConnectionCallback callback){
         if (mContext != null && callback != null) {
-            Log.d(TAG,mContext.getPackageName() + " unBindService!");
+            Log.i(TAG,mContext.getPackageName() + " unBindService -> IminPrinterService!");
             mContext.getApplicationContext().unbindService(callback);
         }else {
-            Log.e(TAG,"unBindService parameter must be not null!");
+            Log.e(TAG,"unBindService: parameter must be not null!");
         }
     }
 

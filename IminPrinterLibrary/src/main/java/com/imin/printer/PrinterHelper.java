@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PrinterHelper {
-    private static final String TAG = "NeoPrinterLibrary_PrinterHelper";
+    private static final String TAG = "PrinterHelper";
 
     private static PrinterHelper helper = new PrinterHelper();
     private static INeoPrinterService iNeoPrinterService;
@@ -38,7 +38,7 @@ public class PrinterHelper {
     public boolean initPrinterService(Context context){
         mContext = context;
         boolean result = NeoPrinterManager.getInstance().bindService(context,serviceConnectionCallback);
-        Log.d(TAG,result ? "绑定服务成功" : "绑定服务失败");
+        Log.i(TAG,"initPrinterService: Binding service request submitted " + (result ? "successfully" : "failed"));
         return result;
     }
 
@@ -49,7 +49,7 @@ public class PrinterHelper {
         mContext = context;
         mInitPrinterCallback = initPrinterCallback;
         boolean result = NeoPrinterManager.getInstance().bindService(context,serviceConnectionCallback);
-        Log.d(TAG,result ? "绑定服务成功" : "绑定服务失败");
+        Log.i(TAG,"initPrinterService: Binding service request submitted " + (result ? "successfully" : "failed"));
         return result;
     }
 
@@ -67,7 +67,7 @@ public class PrinterHelper {
         @Override
         protected void onConnected(INeoPrinterService service) {
             iNeoPrinterService = service;
-            Log.d(TAG,"绑定AIDL服务成功");
+            Log.i(TAG,"[imin_print_sdk]onConnected: Successfully bound AIDL service");
             initPrinter(mContext.getApplicationContext().getPackageName(), null);
             if(mInitPrinterCallback != null){
                 mInitPrinterCallback.onConnected();
@@ -80,15 +80,18 @@ public class PrinterHelper {
             if(mInitPrinterCallback != null){
                 mInitPrinterCallback.onDisconnected();
             }
-            Log.d(TAG,"AIDL服务已断开");
+            Log.e(TAG,"[imin_print_sdk]onDisconnected: Failed to bind the AIDL service,please try binding again");
         }
     };
     int fd;
     public void initPrinter(String packageName,INeoPrinterCallback callback){
-        Log.d(TAG,"绑定服务成功"+(iNeoPrinterService == null || packageName == null || packageName.equals("") || packageName.length() == 0)+"    "+packageName);
-        if (iNeoPrinterService == null || packageName == null || packageName.equals("") || packageName.length() == 0)return;
+        if (iNeoPrinterService == null || packageName == null || packageName.equals("") || packageName.length() == 0){
+            Log.w(TAG, "[imin_print_sdk]initPrinter: Failed,please check if the AIDL service has been successfully bound");
+            return;
+        }
         try {
             fd = iNeoPrinterService.initPrinter(packageName, callback);
+            Log.i(TAG, "[imin_print_sdk]initPrinter: Init printer success fd = " + fd + "  packageName = " + packageName);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -1596,4 +1599,13 @@ public class PrinterHelper {
         return null;
     }
 
+    public byte[] printerFunctionTest(int action, String params, IPrinterCallback callback){
+        if (iNeoPrinterService == null)return null;
+        try {
+            return iNeoPrinterService.printerFunctionTest(fd,action,params,callback);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

@@ -538,6 +538,10 @@ public interface INeoPrinterService extends android.os.IInterface
     {
       return null;
     }
+    @Override public byte[] printerFunctionTest(int fd, int action, java.lang.String params, com.imin.printer.IPrinterCallback callback) throws android.os.RemoteException
+    {
+      return null;
+    }
     @Override
     public android.os.IBinder asBinder() {
       return null;
@@ -2646,6 +2650,22 @@ public interface INeoPrinterService extends android.os.IInterface
           int _arg0;
           _arg0 = data.readInt();
           byte[] _result = this.getPrinterTestData(_arg0);
+          reply.writeNoException();
+          reply.writeByteArray(_result);
+          return true;
+        }
+        case TRANSACTION_printerFunctionTest:
+        {
+          data.enforceInterface(descriptor);
+          int _arg0;
+          _arg0 = data.readInt();
+          int _arg1;
+          _arg1 = data.readInt();
+          java.lang.String _arg2;
+          _arg2 = data.readString();
+          com.imin.printer.IPrinterCallback _arg3;
+          _arg3 = com.imin.printer.IPrinterCallback.Stub.asInterface(data.readStrongBinder());
+          byte[] _result = this.printerFunctionTest(_arg0, _arg1, _arg2, _arg3);
           reply.writeNoException();
           reply.writeByteArray(_result);
           return true;
@@ -6208,6 +6228,30 @@ public interface INeoPrinterService extends android.os.IInterface
         }
         return _result;
       }
+      @Override public byte[] printerFunctionTest(int fd, int action, java.lang.String params, com.imin.printer.IPrinterCallback callback) throws android.os.RemoteException
+      {
+        android.os.Parcel _data = android.os.Parcel.obtain();
+        android.os.Parcel _reply = android.os.Parcel.obtain();
+        byte[] _result;
+        try {
+          _data.writeInterfaceToken(DESCRIPTOR);
+          _data.writeInt(fd);
+          _data.writeInt(action);
+          _data.writeString(params);
+          _data.writeStrongBinder((((callback!=null))?(callback.asBinder()):(null)));
+          boolean _status = mRemote.transact(Stub.TRANSACTION_printerFunctionTest, _data, _reply, 0);
+          if (!_status && getDefaultImpl() != null) {
+            return getDefaultImpl().printerFunctionTest(fd, action, params, callback);
+          }
+          _reply.readException();
+          _result = _reply.createByteArray();
+        }
+        finally {
+          _reply.recycle();
+          _data.recycle();
+        }
+        return _result;
+      }
       public static com.imin.printer.INeoPrinterService sDefaultImpl;
     }
     static final int TRANSACTION_initPrinter = (android.os.IBinder.FIRST_CALL_TRANSACTION + 0);
@@ -6376,6 +6420,7 @@ public interface INeoPrinterService extends android.os.IInterface
     static final int TRANSACTION_getPrinterInfoList = (android.os.IBinder.FIRST_CALL_TRANSACTION + 163);
     static final int TRANSACTION_getPrinterInfoString = (android.os.IBinder.FIRST_CALL_TRANSACTION + 164);
     static final int TRANSACTION_getPrinterTestData = (android.os.IBinder.FIRST_CALL_TRANSACTION + 165);
+    static final int TRANSACTION_printerFunctionTest = (android.os.IBinder.FIRST_CALL_TRANSACTION + 166);
     public static boolean setDefaultImpl(com.imin.printer.INeoPrinterService impl) {
       // Only one user of this interface can use this function
       // at a time. This is a heuristic to detect if two different
@@ -6559,4 +6604,5 @@ public interface INeoPrinterService extends android.os.IInterface
   public java.util.List<java.lang.String> getPrinterInfoList(int fd, java.lang.String keyName) throws android.os.RemoteException;
   public java.lang.String getPrinterInfoString(int fd, java.lang.String keyName) throws android.os.RemoteException;
   public byte[] getPrinterTestData(int fd) throws android.os.RemoteException;
+  public byte[] printerFunctionTest(int fd, int action, java.lang.String params, com.imin.printer.IPrinterCallback callback) throws android.os.RemoteException;
 }
